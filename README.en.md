@@ -6,7 +6,25 @@ Filter sessions in DeepSeek Harness by workspace, session dates and conversation
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.3.0-blue.svg)
 
-![Export dialog and session list](assert/preview.svg)
+![Export dialog: filters, session table and export settings](assert/export.png)
+
+## Screenshots
+
+### Sidebar entry
+
+The export icon at the right of the workspace header; `Ctrl+E` and **More actions → Export sessions** open the same dialog.
+
+<img src="assert/enter.png" width="220" alt="Sidebar entry icon">
+
+### Export dialog
+
+Shown in the banner above: two date windows and search controls across the top, the session table with expanded turns in the middle, totals and the export button at the bottom.
+
+### Cost chart
+
+Compare cost and usage across the selected sessions, with switchable metrics and sorting.
+
+<img src="assert/chart.png" width="760" alt="Cost and usage chart">
 
 ## Features
 

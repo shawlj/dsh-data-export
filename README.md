@@ -6,7 +6,25 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.3.0-blue.svg)
 
-![导出弹窗与会话列表](assert/preview.svg)
+![导出弹窗：筛选、会话列表与导出配置](assert/export.png)
+
+## 界面截图
+
+### 侧栏入口
+
+工作区栏标题右侧的导出图标；等价入口为 `Ctrl+E` 与会话区【更多操作】→【导出会话】。
+
+<img src="assert/enter.png" width="220" alt="侧栏入口图标">
+
+### 导出弹窗
+
+即文首大图：上方两组日期与检索条件，中部会话表格与展开的明细行，底部合计与导出按钮。
+
+### 费用图表
+
+勾选会话后按指标对比费用与用量，支持切换统计口径与排序。
+
+<img src="assert/chart.png" width="760" alt="费用与用量图表">
 
 ## 功能
 
