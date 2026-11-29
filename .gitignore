@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# npm pack output
+*.tgz
+
+# local tooling caches
+.npmcache/
+.cache/
+
+# editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# local experiments
+*.log
+.env
+.env.*
+coverage/
+dist/
+tmp/

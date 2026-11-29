@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.0.1] — 2026-11-29
+
+### Added
+
+- Export dialog with three entry points: sidebar header icon, `Ctrl+E`, and **Session menu → Export sessions**.
+- Session and conversation date windows, title/ID and full-text search, workspace and path filters, and an option to show sessions without turns.
+- Session table with expandable turns, column resizing/reordering/visibility, configurable header and selection colours, and totals recalculated for the active filter.
+- Session and per-turn selection with context-menu copy, plus an in-app cost and usage chart.
+- Per-sheet export configuration: enable or disable each worksheet, reorder fields by drag or arrows, rename headers, and hide individual columns.
+- Excel workbook with Sessions, Turns, Daily and Calls worksheets, per-worksheet frozen columns and `SUM` totals.
+- Markdown transcript and `.zip` session bundle exports.
+- Save-destination picker with folder memory, streaming progress in the dialog header, and fallback to the browser download folder when a destination cannot be written.
+- Workspace aliases resolved from host storage, and long-text cells kept complete up to 32,000 characters.

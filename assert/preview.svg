@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="dsh-data-export preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef2ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="300" fill="url(#bg)"/>
+  <rect x="16" y="16" width="608" height="268" rx="12" fill="#ffffff" stroke="#dbe3ef"/>
+  <rect x="16" y="16" width="108" height="268" rx="12" fill="#f1f5f9"/>
+  <rect x="32" y="34" width="60" height="8" rx="4" fill="#94a3b8"/>
+  <rect x="32" y="54" width="76" height="6" rx="3" fill="#cbd5e1"/>
+  <rect x="32" y="68" width="52" height="6" rx="3" fill="#cbd5e1"/>
+  <rect x="32" y="86" width="76" height="24" rx="6" fill="#e2e8f0"/>
+  <rect x="40" y="95" width="48" height="6" rx="3" fill="#64748b"/>
+  <rect x="140" y="34" width="180" height="10" rx="5" fill="#0f172a"/>
+  <text x="140" y="64" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" fill="#64748b">Export sessions · tokens · cost</text>
+  <rect x="500" y="30" width="104" height="26" rx="6" fill="#2563eb"/>
+  <text x="552" y="47" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" fill="#ffffff">Export</text>
+  <rect x="140" y="86" width="220" height="24" rx="5" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="366" y="86" width="80" height="24" rx="5" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="452" y="86" width="74" height="24" rx="5" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="532" y="86" width="72" height="24" rx="5" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="140" y="120" width="464" height="22" rx="4" fill="#1e293b"/>
+  <text x="150" y="135" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="9" fill="#e2e8f0">#   STATUS   WORKSPACE   TITLE</text>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="9" fill="#475569">
+    <rect x="140" y="146" width="464" height="22" fill="#ffffff"/>
+    <text x="150" y="161">1</text>
+    <rect x="176" y="151" width="34" height="12" rx="6" fill="#dcfce7"/>
+    <text x="193" y="160" text-anchor="middle" fill="#18794e">Active</text>
+    <text x="230" y="161">default-workspace</text>
+    <text x="350" y="161">Refactor export pipeline</text>
+    <text x="560" y="161" fill="#94a3b8">12 turns</text>
+    <rect x="140" y="168" width="464" height="22" fill="#f8fafc"/>
+    <text x="150" y="183">2</text>
+    <rect x="176" y="173" width="34" height="12" rx="6" fill="#fee2e2"/>
+    <text x="193" y="182" text-anchor="middle" fill="#b42318">Archived</text>
+    <text x="230" y="183">docs-site</text>
+    <text x="350" y="183">Weekly report export</text>
+    <text x="560" y="183" fill="#94a3b8">4 turns</text>
+    <rect x="140" y="190" width="464" height="22" fill="#ffffff"/>
+    <text x="150" y="205">3</text>
+    <rect x="176" y="195" width="34" height="12" rx="6" fill="#dcfce7"/>
+    <text x="193" y="204" text-anchor="middle" fill="#18794e">Active</text>
+    <text x="230" y="205">default-workspace</text>
+    <text x="350" y="205">Cost chart review</text>
+    <text x="560" y="205" fill="#94a3b8">8 turns</text>
+  </g>
+  <rect x="140" y="220" width="464" height="1" fill="#e2e8f0"/>
+  <text x="140" y="240" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="9" fill="#64748b">Selected: 2 sessions · 16 turns · ¥0.42</text>
+  <rect x="140" y="256" width="104" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0"/>
+  <text x="192" y="270" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="9" fill="#475569">Excel (.xlsx)</text>
+  <rect x="252" y="256" width="96" height="20" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="300" y="270" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="9" fill="#2563eb">Chart</text>
+</svg>
