@@ -4,6 +4,14 @@
   "type": "module",
   "description": "Export sessions and turns as Excel reports, Markdown transcripts or zip bundles, with date filters, search, charts and per-sheet field configuration.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shawlj/dsh-data-export.git"
+  },
+  "homepage": "https://github.com/shawlj/dsh-data-export#readme",
+  "bugs": {
+    "url": "https://github.com/shawlj/dsh-data-export/issues"
+  },
   "keywords": [
     "dsh",
     "dsh-plugin",
