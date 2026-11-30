@@ -1,18 +1,18 @@
 /**
- * DSH Token 导出 — browser half.
+ * DSH 数据导出（dsh-data-export）— browser half.
  *
  * Entry: an export icon appended to the workspace section header of the left
  * sidebar (there is no slot for extra header actions, so the button is a DOM
  * node kept alive by a MutationObserver, and the dialog is a `shell.overlay`
  * entry gated by a module-level store).
  *
- * The dialog offers: workspace path + workspace selectors, a fixed-height
- * session grid (20 rows, sticky header, frozen leading columns, footer totals,
+ * The dialog offers: workspace path + workspace selectors, a resizable
+ * session grid with sticky header, frozen leading columns, footer totals,
  * per-turn expansion, multi-row selection and copy, column resize / reorder /
  * visibility, a right-click menu with cost charts), a calendar date range,
- * title or full-text search, and two export formats — an Excel workbook or a
- * restorable session bundle (ZIP with the untouched logs) that can be imported
- * back through the dialog.
+ * title or full-text search, and three export formats — an Excel workbook, a
+ * Markdown transcript or an archivable session bundle (ZIP with the untouched
+ * logs).
  *
  * Loaded through the Web client's lazy-CJS loader: React comes from the module
  * table and everything is written with createElement. Text goes through
@@ -37,12 +37,12 @@ window.__ModuleLoader__.load({
     }
 
     const zh = {
-      title: '导出会话',
-      entry: '导出会话',
+      title: '数据导出',
+      entry: '导出数据',
       close: '关闭',
       maximize: '最大化',
       restore: '还原',
-      hint: '表格数据来自本机会话日志：勾选会话后可导出 Excel，或导出可在其他机器复原的会话包。',
+      hint: '表格数据来自本机会话日志：勾选会话后可导出 Excel 报表或可归档的会话包。',
       path: '工作空间',
       workspace: '工作区',
       sessions: '会话列表',
@@ -164,7 +164,7 @@ window.__ModuleLoader__.load({
       noWorkspace: '尚未发现任何会话记录。',
       noSession: '该工作区下没有会话。',
       outsideRange: '勾选的会话不在当前日期范围内，请调整日期。',
-      exportName: '导出会话',
+      exportName: '导出数据',
       noMatch: '没有匹配的会话。',
       noSelection: '请至少勾选一个会话。',
       turns: '轮数',
@@ -279,12 +279,12 @@ window.__ModuleLoader__.load({
     }
 
     const en = {
-      title: 'Token Export',
-      entry: 'Export sessions',
+      title: 'Data Export',
+      entry: 'Export data',
       close: 'Close',
       maximize: 'Maximise',
       restore: 'Restore',
-      hint: 'Numbers come from the local session logs. Tick sessions to export an Excel workbook, or a restorable session bundle for another machine.',
+      hint: 'Numbers come from the local session logs. Tick sessions to export an Excel workbook or an archivable session bundle.',
       path: 'Workspace root',
       workspace: 'Workspace',
       sessions: 'Sessions',

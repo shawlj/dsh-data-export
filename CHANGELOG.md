@@ -4,11 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Rename the product surface from "session export" to "data export" (导出数据) across UI labels, locale metadata, README and docs, matching the `dsh-data-export` package name.
+- Replace the remaining "restorable / importable" wording in the client banner and header comment; bundles are now described as archivable.
+
 ## [0.0.1] — 2026-11-29
 
 ### Added
 
-- Export dialog with three entry points: sidebar header icon, `Ctrl+E`, and **Session menu → Export sessions**.
+- Export dialog with three entry points: sidebar header icon, `Ctrl+E`, and **Session menu → Export data**.
 - Session and conversation date windows, title/ID and full-text search, workspace and path filters, and an option to show sessions without turns.
 - Session table with expandable turns, column resizing/reordering/visibility, configurable header and selection colours, and totals recalculated for the active filter.
 - Session and per-turn selection with context-menu copy, plus an in-app cost and usage chart.

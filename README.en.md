@@ -1,4 +1,4 @@
-# Session Export (dsh-data-export)
+# Data Export (dsh-data-export)
 
 Filter sessions in DeepSeek Harness by workspace, session dates and conversation dates, then export whole sessions or selected turns as Excel workbooks, Markdown transcripts or archivable `.zip` session bundles.
 
@@ -12,7 +12,7 @@ Filter sessions in DeepSeek Harness by workspace, session dates and conversation
 
 ### Sidebar entry
 
-The export icon at the right of the workspace header; `Ctrl+E` and **More actions → Export sessions** open the same dialog.
+The export icon at the right of the workspace header; `Ctrl+E` and **More actions → Export data** open the same dialog.
 
 <img src="assert/enter.png" width="220" alt="Sidebar entry icon">
 
@@ -28,7 +28,7 @@ Compare cost and usage across the selected sessions, with switchable metrics and
 
 ## Features
 
-- **Three entry points**: the icon at the right of the sidebar workspace header, `Ctrl+E` (`Cmd+E` on macOS), and **Session menu → Export sessions** in the session header, which opens the dialog and selects the current session.
+- **Three entry points**: the icon at the right of the sidebar workspace header, `Ctrl+E` (`Cmd+E` on macOS), and **Session menu → Export data** in the session header, which opens the dialog and selects the current session.
 - **Two date windows**: session dates match sessions whose first and last records both fall inside the window; conversation dates match turns by their start time. Both apply together, each side can be left open, and ranges are validated against each other.
 - **Search**: filter by title or session ID; with **Search content** enabled, matching sessions expand to the matching turns; optionally show sessions without turns.
 - **Table**: session rows and expandable turns (turn number, timestamps, duration, provider/model, tokens, cache hit rate, cost, tool calls); column resizing, reordering, visibility, and header/selection colours (eight light/dark preset pairs or custom values).
@@ -47,7 +47,7 @@ Compare cost and usage across the selected sessions, with switchable metrics and
 
 ## Install
 
-Install from **Settings → Plugins → Discover** by searching for `dsh-data-export`, or install `dsh-data-export@0.0.1` from the plugin market. Enable the plugin afterwards; the sidebar icon appears once it is running.
+Install from **Settings → Plugins → Discover** by searching for `dsh-data-export`, or install `dsh-data-export` from the plugin market. Enable the plugin afterwards; the sidebar icon appears once it is running.
 
 ## Entry points and shortcut
 
@@ -55,7 +55,7 @@ Install from **Settings → Plugins → Discover** by searching for `dsh-data-ex
 | --- | --- | --- |
 | Sidebar icon | Right of the workspace header | Opens or closes the export dialog |
 | Shortcut | `Ctrl+E` by default | Opens or closes the dialog; can be re-recorded, disabled or reset in the dialog |
-| Session menu | Session header → **More actions** → **Export sessions** | Opens the dialog and selects the current session |
+| Session menu | Session header → **More actions** → **Export data** | Opens the dialog and selects the current session |
 
 ## Usage
 

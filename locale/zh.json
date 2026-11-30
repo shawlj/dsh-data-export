@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "会话导出",
+    "title": "数据导出",
     "description": "按工作区、会话日期或对话日期与对话内容筛选会话，把整段会话或选中的轮次导出为 Excel、Markdown 或 `.zip` 会话包，并支持图表、列设置与可配置快捷键。",
     "detail": "docs/DETAIL.md"
   }
