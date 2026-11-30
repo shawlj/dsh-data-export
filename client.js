@@ -125,7 +125,7 @@ window.__ModuleLoader__.load({
       filename: '文件名',
       format: '导出格式',
       formatXlsx: 'Excel 工作簿（.xlsx）',
-      formatMd: 'Markdown 对话记录（.md）',
+      formatMd: 'Markdown 对话日志（.md）',
       formatJson: 'JSON 数据（.json）',
       formatBundle: '会话包（.zip）',
       collapse: '折叠',
