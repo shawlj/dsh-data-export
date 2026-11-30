@@ -126,6 +126,7 @@ window.__ModuleLoader__.load({
       format: '导出格式',
       formatXlsx: 'Excel 工作簿（.xlsx）',
       formatMd: 'Markdown 对话记录（.md）',
+      formatJson: 'JSON 数据（.json）',
       formatBundle: '会话包（.zip）',
       collapse: '折叠',
       expand: '展开',
@@ -364,6 +365,7 @@ window.__ModuleLoader__.load({
       format: 'Format',
       formatXlsx: 'Excel workbook (.xlsx)',
       formatMd: 'Markdown transcript (.md)',
+      formatJson: 'JSON data (.json)',
       formatBundle: 'Session bundle (.zip)',
       collapse: 'Collapse',
       expand: 'Expand',
@@ -638,7 +640,7 @@ const compactTokens = value => {
     const defaultName = (base, suffix) => `${base}_${dayText()}_${clockText()}.${suffix}`
 
 
-    const suffixOfFormat = value => (value === 'md' ? 'md' : (value === 'bundle' ? 'zip' : 'xlsx'))
+    const suffixOfFormat = value => (value === 'md' ? 'md' : (value === 'json' ? 'json' : (value === 'bundle' ? 'zip' : 'xlsx')))
 
     // The title bar is a different component from the export form, so progress
     // text ("reading", elapsed time) is shared through a tiny store.
@@ -3460,6 +3462,7 @@ const compactTokens = value => {
         const SAVE_TYPES = {
           xlsx: { description: 'Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } },
           md: { description: 'Markdown', accept: { 'text/markdown': ['.md'] } },
+          json: { description: 'JSON', accept: { 'application/json': ['.json'] } },
           zip: { description: 'Zip', accept: { 'application/zip': ['.zip'] } },
         }
 
@@ -3655,7 +3658,7 @@ const compactTokens = value => {
             setError(t('outsideRange'))
             return
           }
-          const suffix = format === 'md' ? 'md' : (format === 'bundle' ? 'zip' : 'xlsx')
+          const suffix = format === 'md' ? 'md' : (format === 'json' ? 'json' : (format === 'bundle' ? 'zip' : 'xlsx'))
           let sentName = filenameDirty && filename.trim() !== '' ? filename.trim() : undefined
           if (sentName === undefined) {
             sentName = defaultName(t('exportName'), suffix)
@@ -3751,7 +3754,7 @@ const compactTokens = value => {
               }
               throw new Error(message)
             }
-            const fallback = filename !== '' ? filename : (format === 'bundle' ? 'sessions.zip' : 'token-export.xlsx')
+            const fallback = filename !== '' ? filename : (format === 'bundle' ? 'sessions.zip' : (format === 'json' ? 'export.json' : 'token-export.xlsx'))
             const outcome = await download(response, fallback, handle, report)
             paint(100)
             // A refused handle is not a failure, but the file is not where the
@@ -4859,6 +4862,7 @@ const compactTokens = value => {
           }, [
             React.createElement('option', { key: 'xlsx', value: 'xlsx' }, t('formatXlsx')),
             React.createElement('option', { key: 'md', value: 'md' }, t('formatMd')),
+            React.createElement('option', { key: 'json', value: 'json' }, t('formatJson')),
             React.createElement('option', { key: 'bundle', value: 'bundle' }, t('formatBundle')),
           ]),
           React.createElement('button', {

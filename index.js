@@ -10,6 +10,7 @@
 
 import { buildBundle, restoreBundle } from './lib/bundle.js'
 import { fail, isLoopback, isSameOrigin, queryOf, readBody, readJson, sendDownload, sendJson } from './lib/http.js'
+import { buildJson, jsonName } from './lib/json.js'
 import { buildMarkdown, markdownName } from './lib/markdown.js'
 import { buildWorkbook, workbookName } from './lib/report.js'
 import { exportMany, exportRange, listIndex, prewarmSessionRows, refreshRows, searchSessions, sessionDetail, sessionRows } from './lib/sessions.js'
@@ -18,6 +19,7 @@ const PREFIX = '/dsh-data-export'
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const ZIP_TYPE = 'application/zip'
 const MD_TYPE = 'text/markdown; charset=utf-8'
+const JSON_TYPE = 'application/json; charset=utf-8'
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 
 export const inject = ['webServer']
@@ -112,7 +114,13 @@ export function apply(ctx) {
         const fields = body?.fields !== null && typeof body?.fields === 'object' && !Array.isArray(body.fields)
           ? body.fields
           : undefined
-        const format = body?.format === 'bundle' ? 'bundle' : body?.format === 'md' ? 'md' : 'xlsx'
+        const format = body?.format === 'bundle'
+          ? 'bundle'
+          : body?.format === 'md'
+            ? 'md'
+            : body?.format === 'json'
+              ? 'json'
+              : 'xlsx'
         const turns = body?.turns !== null && typeof body?.turns === 'object' && !Array.isArray(body.turns)
           ? body.turns
           : {}
@@ -153,11 +161,11 @@ export function apply(ctx) {
             return fail(res, 400, 'EXPORT_FAILED', message)
           }
         }
-        // The per-turn answer text is only decoded when the turn sheet asks for
-        // the「本轮回答」column; the field is off by default.
-        const wantsAnswer = Array.isArray(fields?.turn) && fields.turn.some(entry => (
+        // JSON carries the whole record set, so answers are always decoded there;
+        // the workbook only decodes them when the turn sheet asks for「本轮回答」.
+        const wantsAnswer = format === 'json' || (Array.isArray(fields?.turn) && fields.turn.some(entry => (
           typeof entry === 'string' ? entry : entry?.key
-        ) === 'answer')
+        ) === 'answer'))
         let data
         try {
           data = keys.length === 1
@@ -176,6 +184,11 @@ export function apply(ctx) {
             return fail(res, 400, 'BAD_RANGE', '日期范围无效或超出会话范围')
           }
           return fail(res, 400, 'EXPORT_FAILED', message)
+        }
+        if (format === 'json') {
+          const payload = buildJson(data)
+          const name = jsonName(data, { filename })
+          return sendDownload(res, Buffer.from(payload, 'utf8'), name, JSON_TYPE, 'export.json')
         }
         const sheets = Array.isArray(body?.sheets)
           ? body.sheets.filter(id => typeof id === 'string')

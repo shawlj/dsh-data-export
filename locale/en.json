@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Data Export",
-    "description": "Browse sessions by workspace, session/conversation dates or content, then export them — or only the turns you select — as Excel, Markdown or a `.zip` session bundle, with charts, column settings and a configurable shortcut.",
+    "description": "Browse sessions by workspace, session/conversation dates or content, then export them — or only the turns you select — as Excel, Markdown, JSON or a `.zip` session bundle, with charts, column settings and a configurable shortcut.",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- JSON export: a structured document with the query windows, totals and every session turn, including full prompts, answers, per-call usage, tool names, arguments and tool results.
+
 ### Changed
 
 - Rename the product surface from "session export" to "data export" (导出数据) across UI labels, locale metadata, README and docs, matching the `dsh-data-export` package name.

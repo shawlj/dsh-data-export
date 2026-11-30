@@ -1,6 +1,6 @@
 # Data Export (dsh-data-export)
 
-Filter sessions in DeepSeek Harness by workspace, session dates and conversation dates, then export whole sessions or selected turns as Excel workbooks, Markdown transcripts or archivable `.zip` session bundles.
+Filter sessions in DeepSeek Harness by workspace, session dates and conversation dates, then export whole sessions or selected turns as Excel workbooks, Markdown transcripts, JSON data or archivable `.zip` session bundles.
 
 [![npm](https://img.shields.io/npm/v/dsh-data-export.svg)](https://www.npmjs.com/package/dsh-data-export)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -35,7 +35,7 @@ Compare cost and usage across the selected sessions, with switchable metrics and
 - **Selection**: tick whole sessions or individual turns, copy rows or turns from the context menu, and see totals recalculated for the current filter.
 - **Export configuration**: enable or disable each of the four worksheets; reorder, rename or hide any field, with the configuration persisted locally.
 - **Cost chart**: compare cost and usage across selected sessions inside the app.
-- **Export**: Excel workbook, Markdown transcript or `.zip` session bundle. Choose a destination first; generation then runs in the background with percentage progress in the dialog header.
+- **Export**: Excel workbook, Markdown transcript, JSON data or `.zip` session bundle. Choose a destination first; generation then runs in the background with percentage progress in the dialog header.
 
 ## Requirements
 
@@ -99,6 +99,10 @@ Headers render on a single line with the same background as the in-app table. Lo
 ### Markdown transcript
 
 Each session yields a heading, its time range, a token and cost summary, then every turn with the request, the response and the tool calls, suitable for archiving or sharing.
+
+### JSON data (`.json`)
+
+Writes one structured document (`format`, `formatVersion`, `generator`, `generatedAt`, the query windows, totals and a session array). Each session carries the complete records: id, title, path, creation and first/last record times, token and cost totals, and every turn with the full request, full answer, usage, cost and each API call's provider, model, tool names, tool arguments and the full tool result. Suited to downstream analysis; the workbook field settings do not apply.
 
 ### Session bundle (`.zip`)
 

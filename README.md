@@ -1,6 +1,6 @@
 # 数据导出(dsh-data-export)
 
-在 DeepSeek Harness 中按工作区、会话日期与对话内容筛选会话，将整段会话或选定轮次导出为 Excel 报表、Markdown 对话稿或可归档的 `.zip` 会话包。
+在 DeepSeek Harness 中按工作区、会话日期与对话内容筛选会话，将整段会话或选定轮次导出为 Excel 报表、Markdown 对话稿、JSON 数据或可归档的 `.zip` 会话包。
 
 [![npm](https://img.shields.io/npm/v/dsh-data-export.svg)](https://www.npmjs.com/package/dsh-data-export)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -35,7 +35,7 @@
 - **勾选与复制**：整会话勾选、逐轮勾选；右键复制会话行或明细行；底部合计随当前筛选实时重算。
 - **导出配置**：四种工作表可分别启用/停用；每张表可拖拽调整字段顺序、重命名表头、勾选字段，配置保存在本地。
 - **费用图表**：对勾选会话生成应用内费用/用量对比图，可切换指标与排序。
-- **导出**：Excel 工作簿、Markdown 对话稿、`.zip` 会话包三种格式；先选择保存位置，确认后在后台导出，标题栏显示百分比进度。
+- **导出**：Excel 工作簿、Markdown 对话稿、JSON 数据、`.zip` 会话包四种格式；先选择保存位置，确认后在后台导出，标题栏显示百分比进度。
 
 ## 环境与兼容
 
@@ -102,6 +102,10 @@
 ### Markdown 对话稿
 
 按会话输出标题、时间范围、token 与费用小结，随后按轮次列出用户请求、回答与工具调用，适合归档或对外分享。
+
+### JSON 数据（`.json`）
+
+输出一份结构化文档（`format`、`formatVersion`、`generator`、`generatedAt`、查询窗口、合计与会话数组），会话数组包含完整记录：会话 id、标题、路径、创建与首末记录时间、token 与费用合计，以及逐轮的提问全文、回答全文、用量、费用和每次 API 调用的供应商、模型、工具名、工具参数与执行结果全文。适合二次分析或导入其他程序，不写入 Excel 的字段配置。
 
 ### 会话包（`.zip`）
 
