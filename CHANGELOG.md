@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.0.2] — 2026-11-30
 
 ### Added
 
@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Rename the product surface from "session export" to "data export" (导出数据) across UI labels, locale metadata, README and docs, matching the `dsh-data-export` package name.
 - Replace the remaining "restorable / importable" wording in the client banner and header comment; bundles are now described as archivable.
+- Rename the Markdown format label to "Markdown 对话日志（.md）", with matching wording in README and DETAIL.
+- Refresh the sidebar screenshot.
 
 ## [0.0.1] — 2026-11-29
 
