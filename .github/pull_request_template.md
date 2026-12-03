@@ -21,7 +21,7 @@
 - [ ] `node --check client.js`, `node --check index.js` and `node --check lib/*.js` pass.
 - [ ] Lint reports no undefined or redeclared identifiers in modified files.
 - [ ] The dialog was exercised against a running host, including the affected worksheet, filter or export format.
-- [ ] `npm pack --dry-run` was reviewed: every referenced file (docs, locale, icons, `assert/` images) is included.
+- [ ] `npm pack --dry-run` was reviewed: every referenced file (docs, locale, icons, `asserts/` images) is included.
 - [ ] `README.md`, `README.en.md` and `CHANGELOG.md` describe the change where it is user-visible.
 - [ ] Version numbers stay consistent across `package.json`, `CHANGELOG.md` and the `engines.dsh` range.
 

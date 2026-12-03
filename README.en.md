@@ -6,7 +6,7 @@ Filter sessions in DeepSeek Harness by workspace, session dates and conversation
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.3.0-blue.svg)
 
-![Export dialog: filters, session table and export settings](assert/export.png)
+![Export dialog: filters, session table and export settings](asserts/export.png)
 
 ## Screenshots
 
@@ -14,7 +14,7 @@ Filter sessions in DeepSeek Harness by workspace, session dates and conversation
 
 The export icon at the right of the workspace header; `Ctrl+E` and **More actions → Export data** open the same dialog.
 
-<img src="assert/enter.png" width="220" alt="Sidebar entry icon">
+<img src="asserts/enter.png" width="220" alt="Sidebar entry icon">
 
 ### Export dialog
 
@@ -24,7 +24,7 @@ Shown in the banner above: two date windows and search controls across the top, 
 
 Compare cost and usage across the selected sessions, with switchable metrics and sorting.
 
-<img src="assert/chart.png" width="760" alt="Cost and usage chart">
+<img src="asserts/chart.png" width="760" alt="Cost and usage chart">
 
 ## Features
 
@@ -156,7 +156,7 @@ npm pack --dry-run        # inspect the published file set
 node --check client.js    # syntax check
 ```
 
-Layout: `index.js` (host HTTP endpoints), `client.js` (web client UI), `lib/` (session parsing, reports and the xlsx writer), `locale/`, `docs/`, `assert/`.
+Layout: `index.js` (host HTTP endpoints), `client.js` (web client UI), `lib/` (session parsing, reports and the xlsx writer), `locale/`, `docs/`, `asserts/`.
 
 ## Third-party components
 

@@ -1,7 +1,7 @@
 {
   "screenshots": [
-    "assert/export.png",
-    "assert/enter.png",
-    "assert/chart.png"
+    "asserts/export.png",
+    "asserts/enter.png",
+    "asserts/chart.png"
   ]
 }

@@ -38,7 +38,7 @@
     "cordis.patch.yml",
     "locale",
     "docs",
-    "assert",
+    "asserts",
     "icon.svg",
     "THIRD_PARTY_NOTICES.md",
     "LICENSE",

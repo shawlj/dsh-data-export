@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.3.0-blue.svg)
 
-![导出弹窗：筛选、会话列表与导出配置](assert/export.png)
+![导出弹窗：筛选、会话列表与导出配置](asserts/export.png)
 
 ## 界面截图
 
@@ -14,7 +14,7 @@
 
 工作区栏标题右侧的导出图标；等价入口为 `Ctrl+E` 与会话区【更多操作】→【导出数据】。
 
-<img src="assert/enter.png" width="220" alt="侧栏入口图标">
+<img src="asserts/enter.png" width="220" alt="侧栏入口图标">
 
 ### 导出弹窗
 
@@ -24,7 +24,7 @@
 
 勾选会话后按指标对比费用与用量，支持切换统计口径与排序。
 
-<img src="assert/chart.png" width="760" alt="费用与用量图表">
+<img src="asserts/chart.png" width="760" alt="费用与用量图表">
 
 ## 功能
 
@@ -159,7 +159,7 @@ npm pack --dry-run        # 校验随包发布的文件
 node --check client.js    # 语法检查
 ```
 
-仓库结构：`index.js`（宿主端 HTTP 接口）、`client.js`（Web 客户端界面）、`lib/`（会话解析、报表与 xlsx 写入）、`locale/`、`docs/`、`assert/`。
+仓库结构：`index.js`（宿主端 HTTP 接口）、`client.js`（Web 客户端界面）、`lib/`（会话解析、报表与 xlsx 写入）、`locale/`、`docs/`、`asserts/`。
 
 ## 第三方组件
 
