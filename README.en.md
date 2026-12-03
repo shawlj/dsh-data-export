@@ -31,7 +31,7 @@ Compare cost and usage across the selected sessions, with switchable metrics and
 - **Three entry points**: the icon at the right of the sidebar workspace header, `Ctrl+E` (`Cmd+E` on macOS), and **Session menu → Export data** in the session header, which opens the dialog and selects the current session.
 - **Two date windows**: session dates match sessions whose first and last records both fall inside the window; conversation dates match turns by their start time. Both apply together, each side can be left open, and ranges are validated against each other.
 - **Search**: filter by title or session ID; with **Search content** enabled, matching sessions expand to the matching turns; optionally show sessions without turns.
-- **Table**: session rows and expandable turns (turn number, timestamps, duration, provider/model, tokens, cache hit rate, cost, tool calls); column resizing, reordering, visibility, and header/selection colours (eight light/dark preset pairs or custom values).
+- **Table**: session rows and expandable turns (turn number, timestamps, duration, provider/model, tokens, cache hit rate, cost, tool calls); column resizing, reordering, visibility, header/selection colours (eight light/dark preset pairs or custom values), and dedicated background/text colours for the 活跃 (active) and 归档 (archived) status badges.
 - **Selection**: tick whole sessions or individual turns, copy rows or turns from the context menu, and see totals recalculated for the current filter.
 - **Export configuration**: enable or disable each of the four worksheets; reorder, rename or hide any field, with the configuration persisted locally.
 - **Cost chart**: compare cost and usage across selected sessions inside the app.
@@ -136,7 +136,7 @@ All keys start with `dsh-data-export.`:
 | --- | --- |
 | `columns.v2` / `widths.v1` / `widths.layout` | Column visibility, widths and order |
 | `fields.v1` / `sheets.v1` | Per-sheet field order, header names and enabled state |
-| `palette.v1` | Header and selection colours |
+| `palette.v1` | Header, selection and status (active/archived) colours |
 | `fold.v1` / `dialogsize.v1` | Filter form collapse state and dialog size |
 | `shortcut.v1` | Keyboard shortcut |
 | `charts*.v1` / `metric*.v1` / `cards.v1` | Chart configuration and metric cards |

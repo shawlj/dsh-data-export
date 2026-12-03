@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.3] — 2026-12-03
+
+### Added
+
+- Status column colours: the palette dialog now also sets a background and a text colour for the 活跃 (active) and 归档 (archived) badges, on top of the header and selected-row colours.
+
+### Changed
+
+- The status label 活动 is now 活跃 in the list, the filter and the exported worksheets.
+
+### Fixed
+
+- The frozen status column no longer lets scrolling cells show through: its tint is now layered over an opaque row colour instead of replacing it.
+
 ## [0.0.2] — 2026-11-30
 
 ### Added

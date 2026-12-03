@@ -1,6 +1,6 @@
 {
   "name": "dsh-data-export",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "type": "module",
   "description": "Export session and turn data as Excel workbooks, Markdown transcripts or zip bundles, with date filters, search, charts and per-sheet field configuration.",
   "license": "MIT",
@@ -45,7 +45,8 @@
     "CHANGELOG.md",
     "SECURITY.md",
     "README.en.md",
-    "README.md"
+    "README.md",
+    "screenshots.json"
   ],
   "dsh": {
     "bundle": {

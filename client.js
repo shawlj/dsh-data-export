@@ -140,6 +140,11 @@ window.__ModuleLoader__.load({
       paletteCustom: '自定义',
       paletteHead: '列表头背景色',
       paletteSelect: '选中行背景色',
+      paletteState: '状态列颜色',
+      paletteActive: '活跃',
+      paletteArchivedState: '归档',
+      paletteBg: '背景色',
+      paletteFg: '文字色',
       paletteDefault: '默认',
       paletteReset: '恢复默认配色',
       paletteClose: '关闭',
@@ -189,7 +194,7 @@ window.__ModuleLoader__.load({
       colExpand: '展开',
       colIndex: '序号',
       colState: '状态',
-      activeTag: '活动',
+      activeTag: '活跃',
       archivedState: '归档',
       menuCopyTurns: '复制明细行',
       copiedTurns: '已复制 {n} 行明细。',
@@ -210,7 +215,7 @@ window.__ModuleLoader__.load({
       colTitle: '会话/详细',
       scopeLabel: '选择分类',
       scopeAll: '全部',
-      scopeActive: '活动',
+      scopeActive: '活跃',
       scopeArchived: '归档',
       scopeHint: '按会话状态过滤',
       archivedTag: '已归档',
@@ -379,6 +384,11 @@ window.__ModuleLoader__.load({
       paletteCustom: 'Custom',
       paletteHead: 'Column header background',
       paletteSelect: 'Selected row background',
+      paletteState: 'Status column colours',
+      paletteActive: 'Active',
+      paletteArchivedState: 'Archived',
+      paletteBg: 'Background',
+      paletteFg: 'Text',
       paletteDefault: 'Default',
       paletteReset: 'Reset colours',
       paletteClose: 'Close',
@@ -905,7 +915,14 @@ const compactTokens = value => {
     const headPresets = dark => PALETTE_PAIRS.map(pair => pairColours(pair, dark)[0])
     const selectPresets = dark => PALETTE_PAIRS.map(pair => pairColours(pair, dark)[1])
     const hexColour = value => (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : '')
-    const normalisePalette = value => ({ head: hexColour(value?.head), select: hexColour(value?.select) })
+    const normalisePalette = value => ({
+      head: hexColour(value?.head),
+      select: hexColour(value?.select),
+      stateActiveBg: hexColour(value?.stateActiveBg),
+      stateActiveFg: hexColour(value?.stateActiveFg),
+      stateArchiveBg: hexColour(value?.stateArchiveBg),
+      stateArchiveFg: hexColour(value?.stateArchiveFg),
+    })
     /** Dark text on a light fill, white text on a dark one. */
     const readableOn = hex => {
       if (hexColour(hex) === '') return undefined
@@ -938,6 +955,9 @@ const compactTokens = value => {
 
     const PaletteDialog = ({ value, onChange, onClose, t }) => {
       const dark = themeIsDark()
+      // Merge into the live store so two quick edits in the same render never
+      // overwrite each other with a stale snapshot.
+      const patch = changes => onChange({ ...paletteStore.value, ...changes })
       const swatch = (name, key, presets) => React.createElement('div', {
         key: name, style: { display: 'flex', flexDirection: 'column', gap: 6 },
       }, [
@@ -949,7 +969,7 @@ const compactTokens = value => {
             title: hex,
             'aria-label': hex,
             'aria-pressed': value[key] === hex,
-            onClick: () => onChange({ ...value, [key]: hex }),
+            onClick: () => patch({ [key]: hex }),
             style: {
               width: 28, height: 28, borderRadius: 7, cursor: 'pointer', padding: 0,
               background: hex,
@@ -963,15 +983,34 @@ const compactTokens = value => {
             t('paletteCustom'),
             React.createElement('input', {
               key: 'colour', type: 'color', value: value[key] === '' ? presets[0] : value[key],
-              onChange: event => onChange({ ...value, [key]: event.currentTarget.value }),
+              onChange: event => patch({ [key]: event.currentTarget.value }),
               style: { width: 30, height: 28, padding: 0, border: `1px solid ${token.border}`, borderRadius: 7, background: 'transparent', cursor: 'pointer' },
             }),
           ]),
           React.createElement('button', {
-            key: 'reset', type: 'button', onClick: () => onChange({ ...value, [key]: '' }),
+            key: 'reset', type: 'button', onClick: () => patch({ [key]: '' }),
             style: { ...fieldBtnStyle, padding: '4px 10px' },
           }, t('paletteDefault')),
         ]),
+      ])
+      const colourInput = (key, fallback) => React.createElement('input', {
+        key: `${key}-input`, type: 'color', value: value[key] === '' ? fallback : value[key],
+        onChange: event => patch({ [key]: event.currentTarget.value }),
+        style: { width: 30, height: 26, padding: 0, border: `1px solid ${token.border}`, borderRadius: 7, background: 'transparent', cursor: 'pointer' },
+      })
+      const statusRow = (name, bgKey, fgKey) => React.createElement('div', {
+        key: name, style: { display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
+      }, [
+        React.createElement('span', { key: 'label', style: { ...FORM_LABEL, minWidth: 28 } }, t(name)),
+        React.createElement('span', { key: 'bg', style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: token.secondary } },
+          [t('paletteBg'), colourInput(bgKey, dark ? '#3f3f46' : '#f4f4f5')]),
+        React.createElement('span', { key: 'fg', style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: token.secondary } },
+          [t('paletteFg'), colourInput(fgKey, dark ? '#86efac' : '#18794e')]),
+        React.createElement('button', {
+          key: 'reset', type: 'button',
+          onClick: () => patch({ [bgKey]: '', [fgKey]: '' }),
+          style: { ...fieldBtnStyle, padding: '3px 9px' },
+        }, t('paletteDefault')),
       ])
       return React.createElement('div', {
         key: 'palette',
@@ -1023,10 +1062,15 @@ const compactTokens = value => {
         ]),
         swatch('paletteHead', 'head', headPresets(dark)),
         swatch('paletteSelect', 'select', selectPresets(dark)),
+        React.createElement('div', { key: 'stateSection', style: { display: 'flex', flexDirection: 'column', gap: 6 } }, [
+          React.createElement('span', { key: 'label', style: { ...FORM_LABEL } }, t('paletteState')),
+          statusRow('paletteActive', 'stateActiveBg', 'stateActiveFg'),
+          statusRow('paletteArchivedState', 'stateArchiveBg', 'stateArchiveFg'),
+        ]),
         React.createElement('div', { key: 'foot', style: { display: 'flex', justifyContent: 'flex-end', gap: 8 } }, [
           React.createElement('button', {
             key: 'reset', type: 'button',
-            onClick: () => onChange({ head: '', select: '' }),
+            onClick: () => onChange({ head: '', select: '', stateActiveBg: '', stateActiveFg: '', stateArchiveBg: '', stateArchiveFg: '' }),
             style: { ...fieldBtnStyle, padding: '6px 12px' },
           }, t('paletteReset')),
           React.createElement('button', {
@@ -4230,19 +4274,22 @@ const compactTokens = value => {
               const archived = (isTurn === true ? parent?.archived : row.archived) === true
               // Dark themes need a stronger wash and a lighter label or the badge
               // disappears into the row; light themes keep the original pair.
-              const statusTint = archived
+              // A custom colour from the palette replaces the built-in pair.
+              const defaultTint = archived
                 ? (darkTheme ? 'rgba(248, 113, 113, 0.22)' : 'rgba(220, 38, 38, 0.10)')
                 : (darkTheme ? 'rgba(74, 222, 128, 0.20)' : 'rgba(22, 163, 74, 0.10)')
-              base.textAlign = 'center'
-              // Selected rows keep the status tint layered over the selection
-              // tint so the frozen columns never break the highlight.
-              base.backgroundColor = checked ? baseColor : statusTint
-              base.backgroundImage = checked
-                ? `linear-gradient(${statusTint}, ${statusTint}), linear-gradient(${selectedTint}, ${selectedTint})`
-                : 'none'
-              base.color = archived
+              const defaultInk = archived
                 ? (darkTheme ? '#fca5a5' : '#b42318')
                 : (darkTheme ? '#86efac' : '#18794e')
+              const statusTint = (archived ? palette.stateArchiveBg : palette.stateActiveBg) || defaultTint
+              base.textAlign = 'center'
+              // The status cell is sticky, so its paint must stay opaque: the
+              // tint is layered over the row colour and never replaces it.
+              base.backgroundColor = baseColor
+              base.backgroundImage = checked
+                ? `linear-gradient(${statusTint}, ${statusTint}), linear-gradient(${selectedTint}, ${selectedTint})`
+                : `linear-gradient(${statusTint}, ${statusTint})`
+              base.color = (archived ? palette.stateArchiveFg : palette.stateActiveFg) || defaultInk
               base.fontWeight = 400
             }
             if (column.key === 'index') {
