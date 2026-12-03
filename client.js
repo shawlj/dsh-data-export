@@ -3020,51 +3020,6 @@ const compactTokens = value => {
           setTurnAnchor('')
         }, [workspaceKey, pathKey, scope, start, end, contentStart, contentEnd, query, searchContent, showEmpty])
 
-        // The session menu passes one session id; open the list with that row
-        // ticked. The default seven-day window may not cover it, so the windows
-        // are widened just enough to include it and the tick lands next pass.
-        const sessionRequestId = useSessionRequest()
-        React.useEffect(() => {
-          if (sessionRequestId === '') return
-          const wanted = sessionRequestId.startsWith('session-')
-            ? sessionRequestId
-            : `session-${sessionRequestId}`
-          const hit = rows.find(row => row.key === sessionRequestId || row.key.endsWith(`/${wanted}`) || row.key === wanted)
-          if (hit === undefined) {
-            if (workspaceKey !== 'all') setWorkspaceKey('all')
-            return
-          }
-          // Keep whatever window the user already has and only widen it far
-          // enough to include this session, so the row is visible when the tick
-          // is applied on the next pass. Nothing is cleared.
-          const rowFrom = hit.firstDate ?? ""
-          const rowTo = hit.lastDate ?? ""
-          const minOf = (a, b) => (a === "" ? b : b === "" ? a : a < b ? a : b)
-          const maxOf = (a, b) => (a === "" ? b : b === "" ? a : a > b ? a : b)
-          if (rowFrom !== "" && rowTo !== "") {
-            const nextStart = minOf(start, rowFrom)
-            const nextEnd = maxOf(end, rowTo)
-            const nextContentStart = minOf(contentStart, rowFrom)
-            const nextContentEnd = maxOf(contentEnd, rowTo)
-            if (nextStart !== start || nextEnd !== end || nextContentStart !== contentStart || nextContentEnd !== contentEnd) {
-              setStart(nextStart)
-              setEnd(nextEnd)
-              setContentStart(nextContentStart)
-              setContentEnd(nextContentEnd)
-              return
-            }
-          }
-          // A session without turns is hidden by default; the menu entry must
-          // still be able to show the row it was opened from.
-          if (showEmpty !== true && (hit.turns ?? 0) === 0 && (hit.calls ?? 0) === 0 && (hit.input ?? 0) === 0) {
-            setShowEmpty(true)
-            return
-          }
-          setSelected([hit.key])
-          setAnchorKey(hit.key)
-          setSessionRequest('')
-        }, [sessionRequestId, rows, workspaceKey, start, end, contentStart, contentEnd, showEmpty])
-
         const emptyKeys = React.useMemo(
           () => rows.filter(row => (row.turns ?? 0) === 0 && (row.calls ?? 0) === 0 && (row.input ?? 0) === 0).map(row => row.key),
           [rows],
@@ -5443,50 +5398,10 @@ const compactTokens = value => {
     }
 
     /**
-     * The session asked for by the host's session menu. The overlay lives for
-     * the whole shell lifetime, so a click there only records the id; the form
-     * picks it up once its row list has loaded.
+     * The session menu is only another entry point: it opens the same panel
+     * with the same state as the sidebar trigger, nothing else.
      */
-    const sessionRequest = { id: '', listeners: new Set() }
-
-    function setSessionRequest(id) {
-      sessionRequest.id = String(id ?? '')
-      for (const listener of Array.from(sessionRequest.listeners)) {
-        try {
-          listener()
-        } catch {
-          // One stale subscriber must not starve the rest.
-        }
-      }
-    }
-
-    function useSessionRequest() {
-      if (typeof React.useSyncExternalStore === 'function') {
-        return React.useSyncExternalStore(
-          listener => {
-            sessionRequest.listeners.add(listener)
-            return () => {
-              sessionRequest.listeners.delete(listener)
-            }
-          },
-          () => sessionRequest.id,
-          () => '',
-        )
-      }
-      const [value, setValue] = React.useState(sessionRequest.id)
-      React.useEffect(() => {
-        const listener = () => setValue(sessionRequest.id)
-        sessionRequest.listeners.add(listener)
-        return () => {
-          sessionRequest.listeners.delete(listener)
-        }
-      }, [])
-      return value
-    }
-
-    /** Entry point shared by the session menu and any future caller. */
-    function requestSessionExport(sessionId) {
-      setSessionRequest(sessionId)
+    function requestSessionExport() {
       setPanelOpen(true)
     }
 
@@ -6218,7 +6133,7 @@ const compactTokens = value => {
               id: 'export',
               label: translate('entry'),
               icon: { key: MENU_ICON_KEY },
-              run: () => requestSessionExport(sessionId),
+              run: () => requestSessionExport(),
             }],
           })
         }, 'dsh-data-export: session header menu')
