@@ -3021,8 +3021,8 @@ const compactTokens = value => {
         }, [workspaceKey, pathKey, scope, start, end, contentStart, contentEnd, query, searchContent, showEmpty])
 
         // The session menu passes one session id; open the list with that row
-        // ticked. The default seven-day window would usually hide it, so the
-        // dates are cleared first and the tick is applied on the next pass.
+        // ticked. The default seven-day window may not cover it, so the windows
+        // are widened just enough to include it and the tick lands next pass.
         const sessionRequestId = useSessionRequest()
         React.useEffect(() => {
           if (sessionRequestId === '') return
@@ -3034,12 +3034,25 @@ const compactTokens = value => {
             if (workspaceKey !== 'all') setWorkspaceKey('all')
             return
           }
-          if (start !== '' || end !== '' || contentStart !== '' || contentEnd !== '') {
-            setStart('')
-            setEnd('')
-            setContentStart('')
-            setContentEnd('')
-            return
+          // Keep whatever window the user already has and only widen it far
+          // enough to include this session, so the row is visible when the tick
+          // is applied on the next pass. Nothing is cleared.
+          const rowFrom = hit.firstDate ?? ""
+          const rowTo = hit.lastDate ?? ""
+          const minOf = (a, b) => (a === "" ? b : b === "" ? a : a < b ? a : b)
+          const maxOf = (a, b) => (a === "" ? b : b === "" ? a : a > b ? a : b)
+          if (rowFrom !== "" && rowTo !== "") {
+            const nextStart = minOf(start, rowFrom)
+            const nextEnd = maxOf(end, rowTo)
+            const nextContentStart = minOf(contentStart, rowFrom)
+            const nextContentEnd = maxOf(contentEnd, rowTo)
+            if (nextStart !== start || nextEnd !== end || nextContentStart !== contentStart || nextContentEnd !== contentEnd) {
+              setStart(nextStart)
+              setEnd(nextEnd)
+              setContentStart(nextContentStart)
+              setContentEnd(nextContentEnd)
+              return
+            }
           }
           // A session without turns is hidden by default; the menu entry must
           // still be able to show the row it was opened from.
