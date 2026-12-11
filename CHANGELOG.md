@@ -10,10 +10,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Status column colours: the palette dialog now also sets a background and a text colour for the 活跃 (active) and 归档 (archived) badges, on top of the header and selected-row colours.
 
-### Changed
-
-- The status label 活动 is now 活跃 in the list, the filter and the exported worksheets.
-
 ### Fixed
 
 - The frozen status column no longer lets scrolling cells show through: its tint is now layered over an opaque row colour instead of replacing it.
@@ -27,9 +23,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - Rename the product surface from "session export" to "data export" (导出数据) across UI labels, locale metadata, README and docs, matching the `dsh-data-export` package name.
-- Replace the remaining "restorable / importable" wording in the client banner and header comment; bundles are now described as archivable.
-- Rename the Markdown format label to "Markdown 对话日志（.md）", with matching wording in README and DETAIL.
-- Refresh the sidebar screenshot.
 
 ## [0.0.1] — 2026-11-29
 
