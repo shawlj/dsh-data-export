@@ -58,6 +58,7 @@ window.__ModuleLoader__.load({
       columnsHint: '勾选显示的列，拖动行调整顺序；列宽可拖动表头边界调整。',
       resetColumns: '恢复默认',
       freezeUntil: '冻结列',
+      freezeNone: '取消冻结',
       sortBy: '排序',
       sortNone: '不排序',
       sortHint: '点击列头切换排序',
@@ -306,6 +307,7 @@ window.__ModuleLoader__.load({
       columnsHint: 'Tick columns to show and drag rows to reorder; drag header edges to resize.',
       resetColumns: 'Reset',
       freezeUntil: 'Freeze columns',
+      freezeNone: 'No frozen columns',
       sortBy: 'Sort by',
       sortNone: 'No sorting',
       sortHint: 'Click a header to sort',
@@ -802,7 +804,12 @@ const compactTokens = value => {
         'box-shadow:0 0 0 3px rgba(76,141,255,.18)!important}',
         '.dsxe-form input:disabled,.dsxe-form select:disabled,.dsxe-form button:disabled{opacity:.55}',
         'tr.dsxe-row>td{transition:background-color 90ms ease}',
-        'tr.dsxe-row:not(.dsxe-sel):hover>td:not(.dsxe-state){background-color:var(--dsw-alias-interactive-bg-hover)!important}',
+        // Hover must overlay a cell, never replace its background: a replaced
+        // colour drops the opaque paint of the sticky frozen-column cells and the
+        // scrolled content shows through them on mouse-over. Painting the tint as
+        // an image keeps the inline background-color underneath, so every sticky
+        // cell stays opaque no matter how it is hovered.
+        'tr.dsxe-row:not(.dsxe-sel):hover>td:not(.dsxe-state){background-image:linear-gradient(var(--dsw-alias-interactive-bg-hover),var(--dsw-alias-interactive-bg-hover))!important}',
       ].join('')
       const head = document.head
       if (head !== null && head !== undefined) head.appendChild(node)
@@ -1174,11 +1181,15 @@ const compactTokens = value => {
       const hidden = Array.isArray(value.hidden)
         ? value.hidden.filter(key => columnByKey.has(key) && !PINNED_KEYS.includes(key))
         : base.hidden
-      const freezeUntil = typeof value.freezeUntil === 'string'
-        && order.includes(value.freezeUntil)
-        && !PINNED_KEYS.includes(value.freezeUntil)
-        ? value.freezeUntil
-        : base.freezeUntil
+      // '' means "no frozen column"; any other value must still be a real column.
+      const storedFreeze = value.freezeUntil
+      const freezeUntil = storedFreeze === ''
+        ? ''
+        : typeof storedFreeze === 'string'
+          && order.includes(storedFreeze)
+          && !PINNED_KEYS.includes(storedFreeze)
+          ? storedFreeze
+          : base.freezeUntil
       const sortKey = typeof value.sortKey === 'string'
         && COLUMNS.some(column => column.sortKey === value.sortKey)
         ? value.sortKey
@@ -2257,7 +2268,11 @@ const compactTokens = value => {
               title: t('chartSort'),
               style: {
                 ...perTurnCell, position: 'sticky', top: 0,
-                background: 'rgba(0, 0, 0, 0.05)',
+                // Sticky header: an opaque base plus a translucent tint. A
+                // translucent background-color alone would let the rows scroll
+                // through this header.
+                backgroundColor: token.cardBg,
+                backgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.05))',
                 borderBottom: `1px solid ${token.border}`,
                 textAlign: index === 0 ? 'left' : 'right', fontWeight: 600,
                 color: active ? token.primary : token.secondary, cursor: 'pointer', whiteSpace: 'nowrap',
@@ -2861,13 +2876,19 @@ const compactTokens = value => {
           .filter(Boolean)
 
         // Columns up to and including the configured freeze point stay pinned.
+        // Nothing is pinned when the freeze point is empty or hidden: without the
+        // anchor check the loop would run to the end and pin every visible column.
         const frozenLeft = new Map()
         {
-          let left = PICK_WIDTH
-          for (const column of visibleColumns) {
-            frozenLeft.set(column.key, left)
-            left += widths[column.key] ?? column.width
-            if (column.key === columns.freezeUntil) break
+          const anchor = columns.freezeUntil
+          const anchorAt = anchor === '' ? -1 : columns.order.indexOf(anchor)
+          if (anchorAt >= 0) {
+            let left = PICK_WIDTH
+            for (const column of visibleColumns) {
+              if (columns.order.indexOf(column.key) > anchorAt) break
+              frozenLeft.set(column.key, left)
+              left += widths[column.key] ?? column.width
+            }
           }
         }
 
@@ -4640,9 +4661,12 @@ const compactTokens = value => {
                   value: columns.freezeUntil,
                   style: { ...fieldStyle, flex: '1 1 auto', height: 28 },
                   onChange: event => setColumns(current => ({ ...current, freezeUntil: event.target.value })),
-                }, columns.order
-                  .filter(key => !PINNED_KEYS.includes(key))
-                  .map(key => React.createElement('option', { key, value: key }, t(columnByKey.get(key)?.label ?? key)))),
+                }, [
+                  React.createElement('option', { key: '__none', value: '' }, t('freezeNone')),
+                  ...columns.order
+                    .filter(key => !PINNED_KEYS.includes(key))
+                    .map(key => React.createElement('option', { key, value: key }, t(columnByKey.get(key)?.label ?? key))),
+                ]),
               ]),
               React.createElement('div', { key: 'sortrow', style: { display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 } }, [
                 React.createElement('span', { key: 'label', style: { color: token.secondary, minWidth: 60 } }, t('sortBy')),

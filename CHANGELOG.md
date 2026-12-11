@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0] — 2026-12-11
+
+### Added
+
+- Column settings: the freeze dropdown starts with a 取消冻结 (no frozen columns) option, so the frozen band can be switched off without hiding columns.
+
+### Fixed
+
+- Hovering an unselected row no longer lets the scrolling cells show through the frozen columns: the hover tint is painted over each cell instead of replacing its opaque background.
+- The per-turn chart header is sticky over an opaque background, so rows scrolled under it stay hidden.
+- Freezing no longer pins every visible column when the configured freeze point is empty or hidden.
+
 ## [0.0.3] — 2026-12-03
 
 ### Added
