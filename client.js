@@ -6132,7 +6132,7 @@ const compactTokens = value => {
         ))
 
         // Second entry point: an item in the session header's "more actions"
-        // menu, right under the built-in "Download session log" entry.
+        // menu, right after the built-in "复制 Session ID" entry.
         const MENU_ICON_KEY = 'dsh-data-export.trigger'
         ctx.effect(() => {
           if (typeof ctx.slots?.inject !== 'function') return undefined
@@ -6149,9 +6149,9 @@ const compactTokens = value => {
           return ctx.contextMenus.register({
             id: 'dsh-data-export.session-export',
             target: 'sessionHeader',
-            // The built-in download entry uses order 100; 110 keeps ours next
-            // to it, above the feedback entry (600).
-            order: 110,
+            // The built-in download entry uses order 100, "复制 Session ID"
+            // uses 200; 210 keeps ours right after it.
+            order: 210,
             observe: () => [ctx.locale],
             resolve: ({ sessionId }) => [{
               id: 'export',
