@@ -4,7 +4,7 @@
 
 [![npm](https://img.shields.io/npm/v/dsh-data-export.svg)](https://www.npmjs.com/package/dsh-data-export)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.3.0-blue.svg)
+![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.4.0-blue.svg)
 
 ![导出弹窗：筛选、会话列表与导出配置](asserts/export.png)
 
@@ -41,7 +41,7 @@
 
 | 项目 | 要求 |
 | --- | --- |
-| DeepSeek Harness | `>=0.2.2-rc.1 <0.3.0-0`（见 `package.json` 的 `engines.dsh`） |
+| DeepSeek Harness | `>=0.2.2-rc.1 <0.4.0-0`（见 `package.json` 的 `engines.dsh`） |
 | 运行环境 | Web 客户端（桌面端与 `dsh web` 共用同一入口） |
 | Node.js | `>=20`（由宿主内置，无需单独安装） |
 

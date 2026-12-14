@@ -4,7 +4,7 @@ Filter sessions in DeepSeek Harness by workspace, session dates and conversation
 
 [![npm](https://img.shields.io/npm/v/dsh-data-export.svg)](https://www.npmjs.com/package/dsh-data-export)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.3.0-blue.svg)
+![DSH](https://img.shields.io/badge/DSH-%3E%3D0.2.2--rc.1%20%3C0.4.0-blue.svg)
 
 ![Export dialog: filters, session table and export settings](asserts/export.png)
 
@@ -41,7 +41,7 @@ Compare cost and usage across the selected sessions, with switchable metrics and
 
 | Item | Requirement |
 | --- | --- |
-| DeepSeek Harness | `>=0.2.2-rc.1 <0.3.0-0` (`engines.dsh` in `package.json`) |
+| DeepSeek Harness | `>=0.2.2-rc.1 <0.4.0-0` (`engines.dsh` in `package.json`) |
 | Runtime | Web client shared by the desktop app and `dsh web` |
 | Node.js | `>=20` (bundled with the host) |
 
