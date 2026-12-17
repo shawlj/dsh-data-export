@@ -246,7 +246,8 @@ window.__ModuleLoader__.load({
       menuCopyText: '复制选中文本',
       copiedText: '已复制选中文本。',
       menuChart: '查看图表',
-      menuChartRows: '查看选中行图表',
+      menuChartRows: '查询选中行图表',
+      menuChartDetails: '查询选中明细图表',
       menuExport: '导出选中会话',
       menuColumns: '列设置',
       copied: '已复制 {n} 行到剪贴板。',
@@ -270,9 +271,11 @@ window.__ModuleLoader__.load({
       sortTurns: '明细同步排序',
       sortTurnsHint: '主表按某列排序时，展开的明细行也按同一列排序',
       chartTitle: '选中会话费用与 Token',
+      chartTitleDetails: '选中明细费用与 Token',
       chartCostTitle: '费用（人民币）',
       chartTokensTitle: 'Token 构成',
       chartEmpty: '请先勾选会话。',
+      chartEmptyDetails: '请先勾选明细。',
       matchBadge: '命中 {n}',
       sliceHint: '仅显示前 12 个会话',
       chartSubtitle: '费用与 Token 对比',
@@ -491,7 +494,8 @@ window.__ModuleLoader__.load({
       menuCopyText: 'Copy selection',
       copiedText: 'Copied the selected text.',
       menuChart: 'View chart',
-      menuChartRows: 'View selected rows chart',
+      menuChartRows: 'Query selected rows chart',
+      menuChartDetails: 'Query selected details chart',
       menuExport: 'Export selected',
       menuColumns: 'Columns',
       copied: 'Copied {n} row(s) to the clipboard.',
@@ -510,9 +514,11 @@ window.__ModuleLoader__.load({
       sortTurns: 'Sort details with the table',
       sortTurnsHint: 'Sort expanded detail rows by the same column',
       chartTitle: 'Cost and tokens of the selected sessions',
+      chartTitleDetails: 'Cost and tokens of the selected details',
       chartCostTitle: 'Cost (CNY)',
       chartTokensTitle: 'Token mix',
       chartEmpty: 'Tick some sessions first.',
+      chartEmptyDetails: 'Tick some detail rows first.',
       matchBadge: '{n} hit(s)',
       sliceHint: 'Showing the first 12 sessions only',
       chartSubtitle: 'Cost and token comparison',
@@ -1625,8 +1631,9 @@ const compactTokens = value => {
       return [offset, beginMove]
     }
 
-    function ChartDialog({ rows, t, onClose, range, turnsByKey }) {
-      const [loaded, setLoaded] = React.useState(null)
+    function ChartDialog({ rows, t, onClose, range, turnsByKey, mode = 'rows' }) {
+      const detailMode = mode === 'details'
+      const [loaded, setLoaded] = React.useState(() => (detailMode ? null : { collected: [], rate: 6.6645 }))
       const [dragKey, setDragKey] = React.useState('')
       const [configOpen, setConfigOpen] = React.useState(false)
       const configRef = React.useRef(null)
@@ -1803,9 +1810,10 @@ const compactTokens = value => {
         document.addEventListener('mouseup', up)
       }
 
-      // Charts read per-turn data so the dialog honours the chosen date range;
-      // a single selected session switches the dimension to its turns.
+      // Detail charts read per-turn data so the dialog honours the chosen date
+      // range; row charts only show the main-table session rows.
       React.useEffect(() => {
+        if (!detailMode) return undefined
         let cancelled = false
         const fromMs = typeof range?.from === 'string' && range.from !== '' ? dayStartMs(range.from) : -Infinity
         const toMs = typeof range?.to === 'string' && range.to !== '' ? dayEndMs(range.to) : Infinity
@@ -1845,44 +1853,44 @@ const compactTokens = value => {
         return () => { cancelled = true }
       }, [])
 
-      const single = rows.length === 1
+      const singleSource = detailMode && rows.length === 1
       const items = React.useMemo(() => {
-        if (loaded === null) return []
-        if (single) {
-          const turns = loaded.collected[0]?.turns ?? []
-          return turns.map(turn => ({
-            key: String(turn.turn),
-            label: turn.prompt || t('turnLabel', { n: turn.turn }),
-            turns: 1,
-            calls: turn.calls ?? 0,
-            input: turn.input ?? 0,
-            cacheRead: turn.cacheRead ?? 0,
-            cacheWrite: turn.cacheWrite ?? 0,
-            output: turn.output ?? 0,
-            totalTokens: turn.totalTokens ?? 0,
-            durationMs: turn.durationMs ?? 0,
-            costCny: typeof turn.costCny === 'number' ? turn.costCny : (turn.cost ?? 0) * loaded.rate,
-          }))
-        }
-        return loaded.collected.map(({ row, turns }) => {
-          const totalCnyOf = () => turns.reduce(
-            (acc, turn) => acc + (typeof turn.costCny === 'number' ? turn.costCny : (turn.cost ?? 0) * loaded.rate), 0)
-          const sum = field => turns.reduce((acc, turn) => acc + (turn[field] ?? 0), 0)
-          return {
+        if (!detailMode) {
+          return rows.map(row => ({
             key: row.key,
             label: row.title || row.id || row.key,
-            turns: turns.length,
-            calls: sum('calls'),
-            input: sum('input'),
-            cacheRead: sum('cacheRead'),
-            cacheWrite: sum('cacheWrite'),
-            output: sum('output'),
-            totalTokens: sum('totalTokens'),
-            durationMs: sum('durationMs'),
-            costCny: totalCnyOf(),
+            turns: row.turns ?? 0,
+            calls: row.calls ?? 0,
+            input: row.input ?? 0,
+            cacheRead: row.cacheRead ?? 0,
+            cacheWrite: row.cacheWrite ?? 0,
+            output: row.output ?? 0,
+            totalTokens: row.totalTokens ?? 0,
+            durationMs: row.durationMs ?? 0,
+            costCny: typeof row.costCny === 'number' ? row.costCny : (row.cost ?? 0) * 6.6645,
+          }))
+        }
+        if (loaded === null) return []
+        const details = []
+        for (const { row, turns } of loaded.collected) {
+          for (const turn of turns) {
+            details.push({
+              key: `${row.key}#${turn.turn}`,
+              label: turn.prompt || t('turnLabel', { n: turn.turn }),
+              turns: 1,
+              calls: turn.calls ?? 0,
+              input: turn.input ?? 0,
+              cacheRead: turn.cacheRead ?? 0,
+              cacheWrite: turn.cacheWrite ?? 0,
+              output: turn.output ?? 0,
+              totalTokens: turn.totalTokens ?? 0,
+              durationMs: turn.durationMs ?? 0,
+              costCny: typeof turn.costCny === 'number' ? turn.costCny : (turn.cost ?? 0) * loaded.rate,
+            })
           }
-        })
-      }, [loaded, single, t])
+        }
+        return details
+      }, [loaded, detailMode, rows, t])
 
       const list = items
       const [ordinalFollow, setOrdinalFollow] = React.useState(() => loadStored(CHART_ORDINAL_KEY, true) !== false)
@@ -2147,7 +2155,7 @@ const compactTokens = value => {
       // into one "other" slice.
       const palette = ['#4C8DFF', '#38B48B', '#E0A33E', '#B473FF', '#EF5B7A', '#4FC3D9']
       const ranked = list.slice().sort((left, right) => (right.costCny ?? 0) - (left.costCny ?? 0))
-      const sliceCount = single ? 8 : 6
+      const sliceCount = detailMode ? 8 : 6
       const topSlices = ranked.slice(0, sliceCount)
       const restCost = ranked.slice(sliceCount).reduce((acc, row) => acc + (row.costCny ?? 0), 0)
       const slices = topSlices.map((row, index) => ({
@@ -2182,13 +2190,13 @@ const compactTokens = value => {
         return node
       })
 
-      const donutSize = single
+      const donutSize = detailMode
         ? Math.min(240, Math.max(180, Math.round((chartWidth > 0 ? chartWidth : 1284) * 0.16)))
         : 192
       const donut = React.createElement('div', {
         key: 'donut', style: {
           display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap',
-          justifyContent: single ? 'space-between' : 'flex-start', width: '100%',
+          justifyContent: detailMode ? 'space-between' : 'flex-start', width: '100%',
         },
       }, [
         React.createElement('svg', {
@@ -2413,7 +2421,7 @@ const compactTokens = value => {
 
       const metricSection = React.createElement('div', {
         key: 'metrics', style: { display: 'flex', flexDirection: 'column', gap: 10 },
-      }, [titleStrip(single ? t('chartMetricsSingle') : t('chartMetrics'), React.createElement('div', {
+      }, [titleStrip(detailMode ? t('chartMetricsSingle') : t('chartMetrics'), React.createElement('div', {
         key: 'extra', style: { display: 'flex', alignItems: 'center', gap: 12 },
       }, [ordinalToggle(), syncToggle('metrics')])), metricCharts])
 
@@ -2613,8 +2621,12 @@ const compactTokens = value => {
         }, [
           React.createElement('div', { key: 'titles', style: { display: 'flex', flexDirection: 'column', gap: 2 } }, [
             React.createElement('span', { key: 'title', style: { fontSize: 14, fontWeight: 600 } },
-              single ? t('chartTitleSingle', { title: rows[0].title || rows[0].id || rows[0].key }) : t('chartTitle')),
-            React.createElement('span', { key: 'sub', style: { fontSize: 13, color: token.tertiary } }, single
+              detailMode
+                ? (singleSource
+                    ? t('chartTitleSingle', { title: rows[0].title || rows[0].id || rows[0].key })
+                    : t('chartTitleDetails'))
+                : t('chartTitle')),
+            React.createElement('span', { key: 'sub', style: { fontSize: 13, color: token.tertiary } }, singleSource
               ? t('chartSubtitleSingle', { from: range?.from ?? '-', to: range?.to ?? '-' })
               : t('chartSubtitleRange', { from: range?.from ?? '-', to: range?.to ?? '-' })),
           ]),
@@ -2660,7 +2672,8 @@ const compactTokens = value => {
         loaded === null
           ? React.createElement('div', { key: 'empty', style: { fontSize: 12, color: token.tertiary } }, t('loadingTurns'))
           : list.length === 0
-            ? React.createElement('div', { key: 'empty', style: { fontSize: 12, color: token.tertiary } }, t('chartEmpty'))
+            ? React.createElement('div', { key: 'empty', style: { fontSize: 12, color: token.tertiary } },
+                t(detailMode ? 'chartEmptyDetails' : 'chartEmpty'))
             : React.createElement(React.Fragment, null, [
               visibleMetricKeys.length === 0 ? null : metricSection,
               React.createElement('div', {
@@ -2686,14 +2699,14 @@ const compactTokens = value => {
                 key: 'bottom',
                 style: {
                   display: 'grid',
-                  gridTemplateColumns: single ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
+                  gridTemplateColumns: detailMode ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
                   gap: 12, alignItems: 'stretch',
                 },
               }, [
                 section('share', t('chartCostShare'), null, donut),
-                single ? null : section('perturn', t('chartPerTurn'), null, perTurn),
+                detailMode ? null : section('perturn', t('chartPerTurn'), null, perTurn),
               ]),
-              list.length < rows.length
+              !detailMode && list.length < rows.length
                 ? React.createElement('div', {
                     key: 'slice', style: { fontSize: 11, color: token.tertiary },
                   }, t('sliceHint'))
@@ -2823,7 +2836,103 @@ const compactTokens = value => {
         const [menu, setMenu] = React.useState(null)
         const [menuHover, setMenuHover] = React.useState('')
         const menuRef = React.useRef(null)
-        const [chartOpen, setChartOpen] = React.useState(false)
+        const [chartMode, setChartMode] = React.useState(null)
+        // Latest content-date window and ticked sessions, readable from async
+        // callbacks without making the loaders depend on every date change.
+        const contentRangeRef = React.useRef({ from: contentStart, to: contentEnd })
+        contentRangeRef.current = { from: contentStart, to: contentEnd }
+        const selectedRef = React.useRef(selected)
+        selectedRef.current = selected
+        const turnDataRef = React.useRef(turnData)
+        turnDataRef.current = turnData
+        // Sessions whose details were already auto-ticked once. Ticking a session
+        // selects all of its visible turns; un-ticking one detail must survive a
+        // collapse/expand cycle, so seeding happens only once per selection.
+        const seededDetails = React.useRef(new Set())
+        const turnLoading = React.useRef(new Set())
+        const rowsRequest = React.useRef(0)
+        const contentStamp = `${contentStart}|${contentEnd}`
+        const lastContentStamp = React.useRef(contentStamp)
+
+        const detailIdsFrom = (key, turns) => {
+          const contentFromMs = isoToMs(contentRangeRef.current.from, false)
+          const contentToMs = isoToMs(contentRangeRef.current.to, true)
+          const ids = []
+          for (const turn of Array.isArray(turns) ? turns : []) {
+            const at = typeof turn.startMs === 'number' ? turn.startMs : 0
+            if (at > 0 && ((contentFromMs !== null && at < contentFromMs) || (contentToMs !== null && at > contentToMs))) continue
+            ids.push(`${key}#${turn.turn}`)
+          }
+          return ids
+        }
+        // A session row is ticked only while every visible detail row of that
+        // session is ticked; a partial detail selection leaves it unticked.
+        React.useEffect(() => {
+          const detailSet = new Set(turnSelected)
+          const current = selectedRef.current
+          const next = []
+          const seen = new Set()
+          const consider = key => {
+            if (seen.has(key)) return
+            seen.add(key)
+            const turns = turnDataRef.current[key]
+            if (!Array.isArray(turns)) {
+              if (current.includes(key)) next.push(key)
+              return
+            }
+            const ids = detailIdsFrom(key, turns)
+            if (ids.length === 0) {
+              if (current.includes(key)) next.push(key)
+              return
+            }
+            if (ids.every(id => detailSet.has(id))) next.push(key)
+          }
+          for (const key of current) consider(key)
+          const parents = new Set()
+          for (const id of turnSelected) {
+            const at = id.lastIndexOf('#')
+            if (at > 0) parents.add(id.slice(0, at))
+          }
+          for (const key of parents) consider(key)
+          if (next.length === current.length && next.every((key, index) => current[index] === key)) return
+          setSelected(next)
+        }, [turnSelected, turnData, selected])
+        const seedDetailsFor = React.useCallback((key, turns) => {
+          if (seededDetails.current.has(key)) return
+          seededDetails.current.add(key)
+          const ids = detailIdsFrom(key, turns)
+          if (ids.length === 0) return
+          setTurnSelected(current => {
+            const next = new Set(current)
+            let changed = false
+            for (const id of ids) {
+              if (!next.has(id)) {
+                next.add(id)
+                changed = true
+              }
+            }
+            return changed ? [...next] : current
+          })
+        }, [])
+        const seedLoadedDetails = React.useCallback(keys => {
+          for (const key of keys) {
+            if (seededDetails.current.has(key)) continue
+            const turns = turnDataRef.current[key]
+            if (Array.isArray(turns)) seedDetailsFor(key, turns)
+          }
+        }, [seedDetailsFor])
+        const forgetDetailSeeds = keys => {
+          for (const key of keys) seededDetails.current.delete(key)
+        }
+        const dropDetailsOf = keys => {
+          if (keys.length === 0) return
+          const keySet = new Set(keys)
+          forgetDetailSeeds(keys)
+          setTurnSelected(current => {
+            const next = current.filter(id => !keySet.has(id.slice(0, id.lastIndexOf('#'))))
+            return next.length === current.length ? current : next
+          })
+        }
 
         const titleOf = row => row.title || row.id
         const rowOf = key => rows.find(row => row.key === key) ?? null
@@ -2834,16 +2943,58 @@ const compactTokens = value => {
         const pickedKeys = [...new Set([...selected, ...turnParentKeys])]
         const pickedRows = pickedKeys.map(rowOf).filter(Boolean)
 
-        const turnsTotal = pickedRows.reduce((sum, row) => sum + (row.turns ?? 0), 0)
-        const callsTotal = pickedRows.reduce((sum, row) => sum + (row.calls ?? 0), 0)
-        const costTotal = pickedRows.reduce((sum, row) => sum + (row.cost ?? 0), 0)
-        const cnyTotal = pickedRows.reduce((sum, row) => sum + (row.costCny ?? 0), 0)
-        const durationTotal = pickedRows.reduce((sum, row) => sum + (row.durationMs ?? 0), 0)
-        const inputTotal = pickedRows.reduce((sum, row) => sum + (row.input ?? 0), 0)
-        const cacheReadTotal = pickedRows.reduce((sum, row) => sum + (row.cacheRead ?? 0), 0)
-        const cacheWriteTotal = pickedRows.reduce((sum, row) => sum + (row.cacheWrite ?? 0), 0)
-        const outputTotal = pickedRows.reduce((sum, row) => sum + (row.output ?? 0), 0)
-        const tokensTotal = pickedRows.reduce((sum, row) => sum + (row.totalTokens ?? 0), 0)
+        // The bottom summary sums the ticked detail rows rather than whole
+        // parent sessions. Only a session whose turns are not loaded yet falls
+        // back to its filtered session row.
+        const selectedTurnTotals = (() => {
+          const wantedByKey = new Map()
+          for (const id of turnSelected) {
+            const at = id.lastIndexOf('#')
+            const key = id.slice(0, at)
+            const turn = Number(id.slice(at + 1))
+            if (key === '' || !Number.isInteger(turn)) continue
+            if (!wantedByKey.has(key)) wantedByKey.set(key, new Set())
+            wantedByKey.get(key).add(turn)
+          }
+          const totals = {
+            turns: 0, durationMs: 0, calls: 0, input: 0, cacheRead: 0,
+            cacheWrite: 0, output: 0, totalTokens: 0, cost: 0, costCny: 0,
+          }
+          const addFields = source => {
+            for (const field of Object.keys(totals)) {
+              if (field !== 'turns' && typeof source[field] === 'number') totals[field] += source[field]
+            }
+          }
+          for (const key of pickedKeys) {
+            const turns = turnData[key]
+            const wanted = wantedByKey.get(key)
+            if (Array.isArray(turns)) {
+              if (wanted === undefined || wanted.size === 0) continue
+              for (const turn of turns) {
+                if (!wanted.has(turn.turn)) continue
+                totals.turns += 1
+                addFields(turn)
+              }
+              continue
+            }
+            const row = rowOf(key)
+            if (row && selected.includes(key)) {
+              totals.turns += row.turns ?? 0
+              addFields(row)
+            }
+          }
+          return totals
+        })()
+        const turnsTotal = selectedTurnTotals.turns
+        const callsTotal = selectedTurnTotals.calls
+        const costTotal = selectedTurnTotals.cost
+        const cnyTotal = selectedTurnTotals.costCny
+        const durationTotal = selectedTurnTotals.durationMs
+        const inputTotal = selectedTurnTotals.input
+        const cacheReadTotal = selectedTurnTotals.cacheRead
+        const cacheWriteTotal = selectedTurnTotals.cacheWrite
+        const outputTotal = selectedTurnTotals.output
+        const tokensTotal = selectedTurnTotals.totalTokens
         const durationLabel = durationText(durationTotal) || '0:00:00'
 
         const pathOptions = React.useMemo(() => {
@@ -2919,9 +3070,15 @@ const compactTokens = value => {
             return
           }
           const scope = key === 'all' ? 'all' : key
+          const seq = ++rowsRequest.current
           if (!quiet) setRowsPhase('loading')
           try {
-            const payload = await requestJson(`/dsh-data-export/sessions?workspace=${encodeURIComponent(scope)}`)
+            const { from, to } = contentRangeRef.current
+            const query = [`workspace=${encodeURIComponent(scope)}`]
+            if (from !== '') query.push(`from=${encodeURIComponent(from)}`)
+            if (to !== '') query.push(`to=${encodeURIComponent(to)}`)
+            const payload = await requestJson(`/dsh-data-export/sessions?${query.join('&')}`)
+            if (seq !== rowsRequest.current) return
             const list = Array.isArray(payload.sessions) ? payload.sessions : []
             setRows(list)
             setRowsPhase('ready')
@@ -2931,6 +3088,7 @@ const compactTokens = value => {
               return next.length === current.length ? current : next
             })
           } catch (failure) {
+            if (seq !== rowsRequest.current) return
             setRows([])
             setRowsPhase('error')
             setError(`${t('loadFailed')}: ${failure instanceof Error ? failure.message : String(failure)}`)
@@ -2946,27 +3104,49 @@ const compactTokens = value => {
           setAnchorKey('')
           setExpanded([])
           setTurnData({})
+          seededDetails.current.clear()
+          turnLoading.current.clear()
           setSearchState({ phase: 'idle', results: null, partial: false })
           setFilenameDirty(false)
           setRows([])
           void loadRows(workspaceKey)
         }, [workspaceKey, loadRows])
 
+        // The session rows carry content-window statistics now, so a change of
+        // the conversation dates reloads the list quietly.
+        React.useEffect(() => {
+          if (lastContentStamp.current === contentStamp) return
+          lastContentStamp.current = contentStamp
+          void loadRows(workspaceKey, { quiet: true })
+        }, [contentStamp, workspaceKey, loadRows])
+
         // Every query input change invalidates the tick marks: the list on
         // screen is the query result, so keeping rows ticked that the new
         // filters may hide would export something the user cannot see.
         const loadTurns = React.useCallback(async key => {
-          if (turnData[key] !== undefined || turnBusy[key] === true) return
+          const existing = turnDataRef.current[key]
+          if (existing !== undefined) {
+            if (selectedRef.current.includes(key)) seedDetailsFor(key, existing)
+            return existing
+          }
+          if (turnLoading.current.has(key)) return null
+          turnLoading.current.add(key)
           setTurnBusy(current => ({ ...current, [key]: true }))
           try {
             const payload = await requestJson(`/dsh-data-export/session?key=${encodeURIComponent(key)}`)
-            setTurnData(current => ({ ...current, [key]: Array.isArray(payload.turns) ? payload.turns : [] }))
+            const turns = Array.isArray(payload.turns) ? payload.turns : []
+            setTurnData(current => ({ ...current, [key]: turns }))
+            turnDataRef.current = { ...turnDataRef.current, [key]: turns }
+            if (selectedRef.current.includes(key)) seedDetailsFor(key, turns)
+            return turns
           } catch (failure) {
             setError(`${t('loadFailed')}: ${failure instanceof Error ? failure.message : String(failure)}`)
+            return null
           } finally {
+            turnLoading.current.delete(key)
             setTurnBusy(current => ({ ...current, [key]: false }))
           }
-        }, [turnData, turnBusy, t])
+        }, [seedDetailsFor, t])
 
         // Content search: debounced, scoped to the current workspace.
         React.useEffect(() => {
@@ -3037,6 +3217,7 @@ const compactTokens = value => {
           queryStamp.current = stamp
           setSelected([])
           setTurnSelected([])
+          seededDetails.current.clear()
           setAnchorKey('')
           setTurnAnchor('')
         }, [workspaceKey, pathKey, scope, start, end, contentStart, contentEnd, query, searchContent, showEmpty])
@@ -3079,13 +3260,11 @@ const compactTokens = value => {
             const rowFrom = isoToMs(first, false)
             const rowTo = isoToMs(last, true)
             if (rowFrom === null || rowTo === null) return false
-            // The session window is a containment test: a session only belongs
-            // to the result when it starts and finishes inside the picked days.
-            // Merely overlapping the window is not enough, otherwise a session
-            // that began days earlier would still be listed (and its older
-            // turns would leak into a narrower conversation window).
-            return (sessionFromMs === null || rowFrom >= sessionFromMs)
-              && (sessionToMs === null || rowTo <= sessionToMs)
+            // The session window is an overlap test: a session whose span
+            // touches the picked days is listed even if it started earlier or
+            // finished later (the conversation window still narrows its turns).
+            return (sessionFromMs === null || rowTo >= sessionFromMs)
+              && (sessionToMs === null || rowFrom <= sessionToMs)
           }
           // The conversation window decides which sessions belong to the
           // result even when the session window is empty: a session shows up
@@ -3172,6 +3351,22 @@ const compactTokens = value => {
           }
           return map
         }, [turnSelected, visibleTurnIds])
+        // Detail charts use every ticked detail row, including rows whose
+        // session is currently collapsed; choosing this menu entry is an
+        // explicit request for detail data rather than the session summary.
+        const detailTurnsByKey = React.useMemo(() => {
+          const map = {}
+          for (const id of turnSelected) {
+            const at = id.lastIndexOf('#')
+            const key = id.slice(0, at)
+            const turn = Number(id.slice(at + 1))
+            if (key === '' || !Number.isInteger(turn)) continue
+            if (!Array.isArray(map[key])) map[key] = []
+            map[key].push(turn)
+          }
+          return map
+        }, [turnSelected])
+        const detailRows = Object.keys(detailTurnsByKey).map(rowOf).filter(Boolean)
 
         React.useEffect(() => {
           setTurnSelected([])
@@ -3246,8 +3441,35 @@ const compactTokens = value => {
 
         // The date windows are query filters: they survive selection changes and
         // are only edited by the user (or cleared from the calendar popup).
+        const replaceSelection = (keys, { loadMissing = false } = {}) => {
+          const unique = [...new Set(keys)]
+          setSelected(unique)
+          setTurnSelected([])
+          seededDetails.current.clear()
+          const ids = []
+          for (const key of unique) {
+            const turns = turnDataRef.current[key]
+            if (!Array.isArray(turns)) continue
+            seededDetails.current.add(key)
+            ids.push(...detailIdsFrom(key, turns))
+          }
+          if (ids.length > 0) setTurnSelected(ids)
+          if (loadMissing) {
+            for (const key of unique) {
+              if (!Array.isArray(turnDataRef.current[key])) void loadTurns(key)
+            }
+          }
+        }
+
         const toggle = key => {
-          setSelected(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])
+          if (selectedRef.current.includes(key)) {
+            setSelected(current => current.filter(item => item !== key))
+            dropDetailsOf([key])
+          } else {
+            setSelected(current => (current.includes(key) ? current : [...current, key]))
+            seedLoadedDetails([key])
+            void loadTurns(key)
+          }
           setAnchorKey(key)
         }
 
@@ -3260,7 +3482,7 @@ const compactTokens = value => {
           const to = visibleRows.findIndex(row => row.key === toKey)
           if (from < 0 || to < 0) return
           const [lo, hi] = from <= to ? [from, to] : [to, from]
-          setSelected(visibleRows.slice(lo, hi + 1).map(row => row.key))
+          replaceSelection(visibleRows.slice(lo, hi + 1).map(row => row.key))
           setAnchorKey(fromKey)
           const selection = typeof window !== 'undefined' && typeof window.getSelection === 'function'
             ? window.getSelection()
@@ -3329,14 +3551,14 @@ const compactTokens = value => {
             clickSuppress.current = false
             return
           }
-          const additive = event.ctrlKey === true || event.metaKey === true
+          const additive = event.ctrlKey === true || event.metaKey === true || event.altKey === true
           const ranged = event.shiftKey === true
           if (ranged && anchorKey !== '') {
             const from = visibleRows.findIndex(row => row.key === anchorKey)
             const to = visibleRows.findIndex(row => row.key === key)
             if (from >= 0 && to >= 0) {
               const [lo, hi] = from <= to ? [from, to] : [to, from]
-              setSelected(visibleRows.slice(lo, hi + 1).map(row => row.key))
+              replaceSelection(visibleRows.slice(lo, hi + 1).map(row => row.key))
               // Shift-click must not leave the browser's text selection behind.
               const selection = typeof window !== 'undefined' && typeof window.getSelection === 'function'
                 ? window.getSelection()
@@ -3349,7 +3571,12 @@ const compactTokens = value => {
             toggle(key)
             return
           }
-          setSelected([key])
+          if (selectedRef.current.includes(key)) {
+            setSelected(current => current.filter(item => item !== key))
+            dropDetailsOf([key])
+          } else {
+            replaceSelection([key], { loadMissing: true })
+          }
           setAnchorKey(key)
         }
 
@@ -3393,7 +3620,7 @@ const compactTokens = value => {
             turnClickSuppress.current = false
             return
           }
-          const additive = event.ctrlKey === true || event.metaKey === true
+          const additive = event.ctrlKey === true || event.metaKey === true || event.altKey === true
           if (additive) {
             toggleTurn(id)
             return
@@ -3402,7 +3629,12 @@ const compactTokens = value => {
             selectTurnRange(turnAnchor, id)
             return
           }
-          setTurnSelected([id])
+          // A plain click is single-selection like a session row: it toggles
+          // the clicked detail and clears every other ticked detail. Modifier
+          // clicks above keep their own additive/range behaviour.
+          setSelected([])
+          seededDetails.current.clear()
+          setTurnSelected(current => (current.includes(id) ? [] : [id]))
           setTurnAnchor(id)
         }
 
@@ -3449,6 +3681,7 @@ const compactTokens = value => {
           setSelected([])
           setTurnSelected([])
           setTurnAnchor('')
+          seededDetails.current.clear()
         }
 
         const toggleTurn = id => {
@@ -3850,7 +4083,11 @@ const compactTokens = value => {
             const payload = await requestJson('/dsh-data-export/refresh', {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ keys: selected }),
+              body: JSON.stringify({
+                keys: selected,
+                from: contentRangeRef.current.from,
+                to: contentRangeRef.current.to,
+              }),
             })
             const updated = new Map((Array.isArray(payload.rows) ? payload.rows : []).map(row => [row.key, row]))
             setRows(current => current.map(row => updated.get(row.key) ?? row))
@@ -4394,21 +4631,28 @@ const compactTokens = value => {
         // Header checkbox state follows what the current filters show.
         const invertVisible = () => {
           const keys = new Set(visibleRows.map(row => row.key))
-          setSelected(current => {
-            const kept = current.filter(key => !keys.has(key))
-            const added = visibleRows.filter(row => !current.includes(row.key)).map(row => row.key)
-            return [...kept, ...added]
-          })
+          const current = selectedRef.current
+          const removed = current.filter(key => keys.has(key))
+          const added = visibleRows.filter(row => !current.includes(row.key)).map(row => row.key)
+          setSelected([...current.filter(key => !keys.has(key)), ...added])
+          dropDetailsOf(removed)
+          seedLoadedDetails(added)
         }
 
         const allVisibleSelected = visibleRows.length > 0 && visibleRows.every(row => selected.includes(row.key))
         const someVisibleSelected = !allVisibleSelected && visibleRows.some(row => selected.includes(row.key))
         const toggleVisible = () => {
           const keys = visibleRows.map(row => row.key)
-          setSelected(current => {
-            const allOn = keys.length > 0 && keys.every(key => current.includes(key))
-            return allOn ? current.filter(key => !keys.includes(key)) : [...new Set([...current, ...keys])]
-          })
+          const current = selectedRef.current
+          const allOn = keys.length > 0 && keys.every(key => current.includes(key))
+          if (allOn) {
+            setSelected(current.filter(key => !keys.includes(key)))
+            dropDetailsOf(keys)
+          } else {
+            const missing = keys.filter(key => !current.includes(key))
+            setSelected([...new Set([...current, ...keys])])
+            seedLoadedDetails(missing)
+          }
         }
 
         const headCells = []
@@ -4769,7 +5013,8 @@ const compactTokens = value => {
           ['menuCopyText', () => { void copySelection(); setMenu(null) }, selectionText() === ''],
           ['menuRefresh', () => { setMenu(null); void refreshSelected() }, selected.length === 0],
           ['menuRefreshAll', () => { setMenu(null); void loadRows(workspaceKey, { quiet: true }) }, false],
-          ['menuChartRows', () => { setChartOpen(true); setMenu(null) }, visibleRows.length === 0],
+          ['menuChartRows', () => { setChartMode('rows'); setMenu(null) }, visibleRows.length === 0],
+          ['menuChartDetails', () => { setChartMode('details'); setMenu(null) }, turnSelected.length === 0],
           ['menuExport', () => { void onExport(); setMenu(null) }, !canExport],
           ['menuColumns', () => { setConfigOpen(true); setMenu(null) }, false],
         ].map(([label, action, disabled]) => {
@@ -4992,7 +5237,7 @@ const compactTokens = value => {
           React.createElement('button', {
             key: 'chart', type: 'button', style: smallButtonStyle,
             disabled: visibleRows.length === 0,
-            onClick: () => setChartOpen(true),
+            onClick: () => setChartMode('rows'),
           }, t('menuChart')),
           React.createElement('button', {
             key: 'columns', type: 'button', style: smallButtonStyle, onClick: () => setConfigOpen(true),
@@ -5026,8 +5271,11 @@ const compactTokens = value => {
                 fontSize: 12, color: token.secondary, fontWeight: 500,
               },
             }, [
-              React.createElement('span', { key: 'span' },
-                `${t('sessionRange')}：${start || '不限'} ～ ${end || '不限'}`),
+              React.createElement('span', { key: 'span' }, [
+                `${t('sessionRange')}：`,
+                React.createElement('span', { key: 'range', style: { color: token.error } },
+                  `${start || '不限'} ～ ${end || '不限'}`),
+              ]),
               React.createElement('span', { key: 'turns' }, `${t('colTurns')}：${formatCount(turnsTotal)}`),
               React.createElement('span', { key: 'duration' }, `${t('colDuration')}：${durationLabel}`),
               React.createElement('span', { key: 'calls' }, `${t('colCalls')}：${formatCount(callsTotal)}`),
@@ -5070,14 +5318,17 @@ const compactTokens = value => {
               })
             : null,
           contextMenu,
-          chartOpen === true
+          chartMode !== null
             ? React.createElement(ChartDialog, {
-                key: 'chart',
-                rows: pickedRows.length > 0 ? pickedRows : visibleRows.slice(0, 12),
+                key: `chart-${chartMode}`,
+                mode: chartMode,
+                rows: chartMode === 'details'
+                  ? detailRows
+                  : (pickedRows.length > 0 ? pickedRows : visibleRows.slice(0, 12)),
                 range: { from: contentStart, to: contentEnd },
-                turnsByKey,
+                turnsByKey: chartMode === 'details' ? detailTurnsByKey : undefined,
                 t,
-                onClose: () => setChartOpen(false),
+                onClose: () => setChartMode(null),
               })
             : null,
         ])

@@ -51,8 +51,13 @@ export function apply(ctx) {
         }
         const keys = Array.isArray(body?.keys) ? body.keys.filter(item => typeof item === 'string' && item !== '') : []
         if (keys.length === 0) return fail(res, 400, 'BAD_REQUEST', '缺少要刷新的会话 key')
+        const from = typeof body?.from === 'string' ? body.from : ''
+        const to = typeof body?.to === 'string' ? body.to : ''
+        if ((from !== '' && !DATE.test(from)) || (to !== '' && !DATE.test(to))) {
+          return fail(res, 400, 'BAD_REQUEST', '内容日期格式不正确')
+        }
         try {
-          return sendJson(res, 200, { ok: true, rows: refreshRows(keys) })
+          return sendJson(res, 200, { ok: true, rows: refreshRows(keys, { from, to }) })
         } catch (error) {
           return fail(res, 500, 'REFRESH_FAILED', String(error?.message ?? error))
         }
@@ -70,8 +75,13 @@ export function apply(ctx) {
 
       if (pathname === '/sessions' && method === 'GET') {
         const workspace = params.get('workspace') ?? 'all'
+        const from = params.get('from') ?? ''
+        const to = params.get('to') ?? ''
+        if ((from !== '' && !DATE.test(from)) || (to !== '' && !DATE.test(to))) {
+          return fail(res, 400, 'BAD_REQUEST', '内容日期格式不正确')
+        }
         try {
-          return sendJson(res, 200, { ok: true, ...sessionRows(workspace) })
+          return sendJson(res, 200, { ok: true, ...sessionRows(workspace, { from, to }) })
         } catch (error) {
           const message = String(error?.message ?? error)
           if (message === 'unknown workspace') return fail(res, 404, 'WORKSPACE_NOT_FOUND', '找不到该工作区')
@@ -102,8 +112,8 @@ export function apply(ctx) {
           : (typeof body?.key === 'string' && body.key !== '' ? [body.key] : [])
         const from = typeof body?.from === 'string' ? body.from : ''
         const to = typeof body?.to === 'string' ? body.to : ''
-        // Optional second window: sessions are gated by their own first/last
-        // record, turns by the content range above. An empty string means
+        // Optional second window: sessions are gated by whether their first/last
+        // record span overlaps the session range, turns by the content range. An empty string means
         // "unbounded" on that side; absent keeps the old single-range default.
         const sessionFrom = typeof body?.sessionFrom === 'string' ? body.sessionFrom : from
         const sessionTo = typeof body?.sessionTo === 'string' ? body.sessionTo : to

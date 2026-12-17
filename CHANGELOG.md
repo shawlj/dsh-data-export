@@ -4,6 +4,24 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] — 2026-12-17
+
+### Added
+
+- Selection-scoped charts in the session table context menu: **Query selected rows chart** plots session-level aggregates for the selected session rows, and **Query selected details chart** plots only the checked conversation turns, with each turn labeled by its prompt summary.
+- Content-date filtering now requests session summaries from the host with the active content window; per-day turn aggregates recompute each row's turns, duration, call count, input/cache-read/cache-write/output/total tokens, and CNY/USD cost from the turns inside the window, keeping row, detail, and footer totals consistent.
+
+### Changed
+
+- Session-date filtering now uses interval intersection: a session matches when its active date span overlaps the selected range, including sessions that contain conversations on days strictly inside the range.
+- Selection behavior is consistent across sessions and turns: a plain click on a session toggles the session with all of its turns; a plain click on a detail row toggles that turn alone and clears other detail selections; modified clicks retain additive and range semantics; the session checkbox reflects whether all of its visible turns are selected.
+- The bottom summary now aggregates the checked detail turns rather than the unchecked session rows, and the 会话日期 label uses the default text color while only the date range is emphasized.
+
+### Fixed
+
+- Session row metrics no longer ignore the content-date filter; totals are recomputed from filtered turns so the table no longer disagrees with the expanded details.
+- The selected-details chart no longer fails after its session data loads with `ReferenceError: row is not defined`, which caused the dialog to close immediately.
+
 ## [0.1.1] — 2026-12-14
 
 ### Fixed

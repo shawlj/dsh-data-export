@@ -29,12 +29,12 @@ Compare cost and usage across the selected sessions, with switchable metrics and
 ## Features
 
 - **Three entry points**: the icon at the right of the sidebar workspace header, `Ctrl+E` (`Cmd+E` on macOS), and **Session menu → Export data** in the session header, which opens the dialog and selects the current session.
-- **Two date windows**: session dates match sessions whose first and last records both fall inside the window; conversation dates match turns by their start time. Both apply together, each side can be left open, and ranges are validated against each other.
+- **Two date windows**: session dates match sessions whose first-to-last record span overlaps the window; conversation dates match turns by their start time. Both apply together, each side can be left open, and ranges are validated against each other.
 - **Search**: filter by title or session ID; with **Search content** enabled, matching sessions expand to the matching turns; optionally show sessions without turns.
 - **Table**: session rows and expandable turns (turn number, timestamps, duration, provider/model, tokens, cache hit rate, cost, tool calls); column resizing, reordering, visibility, header/selection colours (eight light/dark preset pairs or custom values), and dedicated background/text colours for the 活跃 (active) and 归档 (archived) status badges.
-- **Selection**: tick whole sessions or individual turns, copy rows or turns from the context menu, and see totals recalculated for the current filter.
+- **Selection**: click a session row (or its checkbox) to select or deselect the whole session together with all of its turns; individual turns stay selectable too (Ctrl/Cmd/Alt toggles a turn, Shift selects a turn range, and a plain click keeps only that turn). Copy rows or turns from the context menu; per-row statistics and totals recalculate for the current filter, and the footer summary follows the selected detail rows.
 - **Export configuration**: enable or disable each of the four worksheets; reorder, rename or hide any field, with the configuration persisted locally.
-- **Cost chart**: compare cost and usage across selected sessions inside the app.
+- **Cost chart**: the context menu offers **Query selected rows chart** (session summary only) and **Query selected details chart** (all ticked detail rows only); compare cost and usage inside the app with switchable metrics and sorting.
 - **Export**: Excel workbook, Markdown transcript, JSON data or `.zip` session bundle. Choose a destination first; generation then runs in the background with percentage progress in the dialog header.
 
 ## Requirements
@@ -62,14 +62,14 @@ Install from **Settings → Plugins → Discover** by searching for `dsh-data-ex
 ### 1. Choose the data range
 
 - **Workspace / path**: all workspaces by default; narrow the list by workspace path when needed.
-- **Session dates**: keeps only sessions whose start and end both fall inside the window; other sessions disappear from the table and from exports.
-- **Conversation dates**: keeps only turns whose start time falls inside the window; sessions left without turns follow the **Show empty sessions** switch.
+- **Session dates**: keeps sessions whose date span overlaps the window (for example a session spanning 14–16 matches a 15–16 filter); sessions with no overlap disappear from the table and from exports.
+- **Conversation dates**: keeps only turns whose start time falls inside the window, and recalculates each session row's turns, duration, calls, tokens, cache hit rate and cost from those turns. Sessions left without turns follow the **Show empty sessions** switch.
 - Either window can be left empty to mean unbounded; an inverted range (start after end) blocks export.
 
 ### 2. Select and inspect
 
-- Tick a row's checkbox to select the whole session; double-click or use the expand arrow to inspect and select individual turns.
-- The context menu copies session information from session rows and the selected turns from detail rows. Totals cover the currently visible selection.
+- Click a session row or its checkbox to select or deselect the whole session together with all of its turns (clicking a selected row clears it and its turns); double-click or use the expand arrow to inspect and select individual turns. The session checkbox is ticked only when every detail row is ticked (a partial selection leaves it unticked). A plain click on a turn toggles it and clears other turns; Ctrl/Cmd/Alt toggles a turn and Shift extends a detail range.
+- The context menu copies session information from session rows and the selected turns from detail rows. The table total covers the currently visible rows; the footer summary covers the selected detail rows (falling back to session rows until their turns are loaded).
 - Changing any filter clears the selection, so exports always match what the table shows.
 
 ### 3. Configure the export
