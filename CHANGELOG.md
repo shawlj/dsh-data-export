@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] — 2026-12-28
+
+### Fixed
+
+- DeepSeek Harness 0.4 compatibility: `engines.dsh` now accepts `>=0.2.2-rc.1 <0.5.0-0`, so the bundle is no longer refused as incompatible on 0.4.0-rc.1.
+- Workspace display names and aliases are read from workspace storage v3 as well as v2: the directories now live in the workspace's environment (`tables.environments[*].resources`) instead of `tables.workspaces[*].path`.
+
 ## [0.1.2] — 2026-12-17
 
 ### Added
